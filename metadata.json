@@ -1,0 +1,6 @@
+{
+  "name": "LZ-String Kotlin/Android Library & Studio",
+  "description": "Production-ready Kotlin and Java library implementing JavaScript LZ-String for Android, with 100% bit-for-bit interoperability for compressToEncodedURIComponent, Base64, UTF-16, and byte arrays.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
