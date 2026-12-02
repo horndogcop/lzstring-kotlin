@@ -1,55 +1,39 @@
 plugins {
-    id("com.android.library") // or id("org.jetbrains.kotlin.jvm") for pure Kotlin/JVM
-    id("org.jetbrains.kotlin.android")
+    kotlin("jvm")
+    `java-library`
     `maven-publish`
 }
 
-android {
-    namespace = "com.hordeslop.lzstring4kotlin"
-    compileSdk = 34
+group = "com.hordeslop"
+version = "1.5.0"
 
-    defaultConfig {
-        minSdk = 14 // Compatible with virtually 100% of Android devices
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
-    }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
-    }
-
-    kotlinOptions {
-        jvmTarget = "1.8"
-        freeCompilerArgs += listOf("-opt-in=kotlin.RequiresOptIn")
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(21))
     }
 }
 
 dependencies {
-    // 0 external runtime dependencies!
+    implementation(kotlin("stdlib"))
+    testImplementation(kotlin("test"))
     testImplementation("junit:junit:4.13.2")
+}
+
+tasks.test {
+    useJUnit()
+    testLogging {
+        events("passed", "skipped", "failed")
+        showStandardStreams = true
+    }
 }
 
 publishing {
     publications {
-        register<MavenPublication>("release") {
+        register<MavenPublication>("mavenJava") {
+            from(components["java"])
             groupId = "com.hordeslop"
             artifactId = "lzstring4kotlin"
             version = "1.5.0"
-
-            afterEvaluate {
-                from(components["release"])
-            }
         }
     }
 }
