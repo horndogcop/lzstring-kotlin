@@ -1,2 +1,2 @@
 rootProject.name = "lzstring-kotlin"
-include(":library")
+include(":library", ":java-library")

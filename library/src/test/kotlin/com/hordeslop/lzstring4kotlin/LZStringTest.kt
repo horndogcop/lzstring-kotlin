@@ -6,8 +6,8 @@ package com.hordeslop.lzstring4kotlin
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -53,7 +53,7 @@ class LZStringTest {
         // Must only contain chars from [A-Za-z0-9+-$]
         val validChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$"
         for (c in compressed) {
-            assert(validChars.contains(c)) { "Found unexpected char in URI-safe output: $c" }
+            assertTrue("Found unexpected char in URI-safe output: $c", validChars.contains(c))
         }
 
         val restored = LZString.decompressFromEncodedURIComponent(compressed)
@@ -117,7 +117,7 @@ class LZStringTest {
         )
         for (input in inputs) {
             val compressed = LZString.compressToUTF16(input)
-            assert(compressed.endsWith(" ")) { "UTF-16 compressed string must end with a space" }
+            assertTrue("UTF-16 compressed string must end with a space", compressed.endsWith(" "))
             val restored = LZString.decompressFromUTF16(compressed)
             assertEquals(input, restored)
         }
@@ -149,7 +149,7 @@ class LZStringTest {
     fun testByteArray_roundTrip() {
         val input = "Android ByteArray UCS-2 conversion test"
         val bytes = LZString.compressToByteArray(input)
-        assert(bytes.isNotEmpty())
+        assertTrue(bytes.isNotEmpty())
         assertEquals(0, bytes.size % 2) // Each 16-bit char is 2 bytes
 
         val restored = LZString.decompressFromByteArray(bytes)
@@ -196,22 +196,20 @@ class LZStringTest {
     fun testRepetitiveTextCompressionEfficiency() {
         val repeated = "ABCDEF123456".repeat(100) // 1200 chars
         val compressed = LZString.compressToEncodedURIComponent(repeated)
-        assert(compressed.length < repeated.length / 5) {
-            "Repetitive text should compress to less than 20% of original size. Was ${compressed.length} vs ${repeated.length}"
-        }
+        assertTrue(
+            "Repetitive text should compress to less than 20% of original size. Was ${compressed.length} vs ${repeated.length}",
+            compressed.length < repeated.length / 5
+        )
         val restored = LZString.decompressFromEncodedURIComponent(compressed)
         assertEquals(repeated, restored)
     }
 
     // =========================================================================
-    // Null & Empty Edge Cases (Matching JavaScript lz-string behavior)
+    // Null, Empty & Invalid Edge Cases (Matching JavaScript lz-string behavior)
     // =========================================================================
 
     @Test
     fun testNullInputs() {
-        // In JS lz-string:
-        // compress(null) -> ""
-        // decompress(null) -> ""
         assertEquals("", LZString.compress(null))
         assertEquals("", LZString.compressToEncodedURIComponent(null))
         assertEquals("", LZString.compressToBase64(null))
@@ -227,9 +225,6 @@ class LZStringTest {
 
     @Test
     fun testEmptyStringInputs() {
-        // In JS lz-string:
-        // compress("") produces valid tokens representing empty string
-        // decompress("") returns null (indicating empty/invalid input)
         assertEquals(VECTOR_EMPTY_URI, LZString.compressToEncodedURIComponent(""))
         assertEquals(VECTOR_EMPTY_B64, LZString.compressToBase64(""))
         assertEquals(VECTOR_EMPTY_RAW, LZString.compress(""))
@@ -246,6 +241,14 @@ class LZStringTest {
         assertEquals("", LZString.decompress(VECTOR_EMPTY_RAW))
     }
 
+    @Test
+    fun testInvalidAndCorruptedInputsDoNotCrash() {
+        // Invalid Base64 / URI inputs should safely return null or empty string without throwing
+        assertNull(LZString.decompressFromBase64("invalid!@#$"))
+        assertEquals("", LZString.decompressFromEncodedURIComponent("???"))
+        assertEquals("", LZString.decompress(" "))
+    }
+
     // =========================================================================
     // Kotlin Extension Functions Tests
     // =========================================================================
@@ -254,13 +257,21 @@ class LZStringTest {
     fun testExtensionFunctions() {
         val text = "Kotlin extensions are elegant and concise"
 
+        val encodedUri = text.lzCompressToEncodedURIComponent()
+        assertEquals(text, encodedUri.lzDecompressFromEncodedURIComponent())
+
         val uriComp = text.lzCompressToUri()
+        assertEquals(encodedUri, uriComp)
         assertEquals(text, uriComp.lzDecompressFromUri())
 
         val b64Comp = text.lzCompressToBase64()
         assertEquals(text, b64Comp.lzDecompressFromBase64())
 
+        val utf16Upper = text.lzCompressToUTF16()
+        assertEquals(text, utf16Upper.lzDecompressFromUTF16())
+
         val utfComp = text.lzCompressToUtf16()
+        assertEquals(utf16Upper, utfComp)
         assertEquals(text, utfComp.lzDecompressFromUtf16())
 
         val rawComp = text.lzCompress()

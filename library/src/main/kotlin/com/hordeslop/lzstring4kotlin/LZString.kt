@@ -643,11 +643,17 @@ object LZString {
 inline fun String?.lzCompressToEncodedURIComponent(): String = LZString.compressToEncodedURIComponent(this)
 inline fun String?.lzDecompressFromEncodedURIComponent(): String? = LZString.decompressFromEncodedURIComponent(this)
 
+inline fun String?.lzCompressToUri(): String = LZString.compressToEncodedURIComponent(this)
+inline fun String?.lzDecompressFromUri(): String? = LZString.decompressFromEncodedURIComponent(this)
+
 inline fun String?.lzCompressToBase64(): String = LZString.compressToBase64(this)
 inline fun String?.lzDecompressFromBase64(): String? = LZString.decompressFromBase64(this)
 
 inline fun String?.lzCompressToUTF16(): String = LZString.compressToUTF16(this)
 inline fun String?.lzDecompressFromUTF16(): String? = LZString.decompressFromUTF16(this)
+
+inline fun String?.lzCompressToUtf16(): String = LZString.compressToUTF16(this)
+inline fun String?.lzDecompressFromUtf16(): String? = LZString.decompressFromUTF16(this)
 
 inline fun String?.lzCompress(): String = LZString.compress(this)
 inline fun String?.lzDecompress(): String? = LZString.decompress(this)
