@@ -96,13 +96,14 @@ export default function App() {
   const [inputText, setInputText] = useState(PRESETS[0].text);
   const [formatMode, setFormatMode] = useState<FormatMode>("uri");
   const [reverseInput, setReverseInput] = useState("");
+  const [urlPrefix, setUrlPrefix] = useState("https://myapp.example.com/checkout?session=");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   // Selected Code File
   const [selectedFileId, setSelectedFileId] = useState("kotlin");
 
   // Test Suite State
-  const [testResults, setTestResults] = useState<TestResult[] | null>(null);
+  const [testResults, setTestResults] = useState<TestResult[]>(() => runAllTests());
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [isRunningTests, setIsRunningTests] = useState(false);
 
@@ -134,6 +135,8 @@ export default function App() {
       let cross1: string | null = "";
       let cross2: string | null = "";
 
+      let bytearrayByteLen = 0;
+
       if (formatMode === "uri") {
         jsCompressed = LZString.compressToEncodedURIComponent(inputText);
         kotlinCompressed = KotlinLZString.compressToEncodedURIComponent(inputText);
@@ -158,6 +161,7 @@ export default function App() {
       } else if (formatMode === "bytearray") {
         const jsU8 = LZString.compressToUint8Array(inputText);
         const ktU8 = KotlinLZString.compressToByteArray(inputText);
+        bytearrayByteLen = jsU8.length;
         jsCompressed = `[${Array.from(jsU8).join(", ")}]`;
         kotlinCompressed = `[${Array.from(ktU8).join(", ")}]`;
         jsDecompressed = LZString.decompressFromUint8Array(jsU8);
@@ -176,7 +180,7 @@ export default function App() {
       const originalBytes = new TextEncoder().encode(inputText).length;
       const compBytes =
         formatMode === "bytearray"
-          ? Math.floor(inputText.length > 0 ? (jsCompressed.split(",").length) : 0)
+          ? bytearrayByteLen
           : new TextEncoder().encode(jsCompressed).length;
 
       const ratio =
@@ -225,6 +229,36 @@ export default function App() {
     }
   }, [inputText, formatMode]);
 
+  const uriEncodedPayload = useMemo(
+    () => KotlinLZString.compressToEncodedURIComponent(inputText),
+    [inputText]
+  );
+
+  const reverseDecompressed = useMemo((): string | null => {
+    if (!reverseInput) return null;
+    try {
+      if (formatMode === "uri") {
+        return KotlinLZString.decompressFromEncodedURIComponent(reverseInput);
+      }
+      if (formatMode === "base64") {
+        return KotlinLZString.decompressFromBase64(reverseInput);
+      }
+      if (formatMode === "utf16") {
+        return KotlinLZString.decompressFromUTF16(reverseInput);
+      }
+      if (formatMode === "bytearray") {
+        const trimmed = reverseInput.trim().replace(/^\[|\]$/g, "");
+        if (!trimmed) return null;
+        const parts = trimmed.split(/[\s,]+/).filter(Boolean).map((n) => Number(n));
+        if (parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) return null;
+        return KotlinLZString.decompressFromByteArray(new Uint8Array(parts));
+      }
+      return KotlinLZString.decompress(reverseInput);
+    } catch {
+      return null;
+    }
+  }, [reverseInput, formatMode]);
+
   // Run tests
   const handleRunTests = () => {
     setIsRunningTests(true);
@@ -251,17 +285,17 @@ export default function App() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-lg font-bold tracking-tight text-white flex items-center gap-2">
-                  LZ-String <span className="text-emerald-400">Kotlin &amp; Android</span>
+                  lzstring4kotlin <span className="text-emerald-400">Kotlin &amp; Java</span>
                 </h1>
                 <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
                   v1.5.0
                 </span>
                 <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-teal-500/10 text-teal-300 border border-teal-500/20">
-                  Zero Dependencies
+                  Apache-2.0 OR Unlicense
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                100% compliant port of JavaScript LZ-String for Kotlin &amp; Java on Android
+                com.hordeslop.lzstring4kotlin — Zero-dependency port of JavaScript LZ-String
               </p>
             </div>
           </div>
@@ -592,33 +626,23 @@ export default function App() {
                     </div>
                     <div className="text-xs font-mono text-emerald-300 break-all max-h-24 overflow-y-auto">
                       {reverseInput ? (
-                        formatMode === "uri" ? (
-                          KotlinLZString.decompressFromEncodedURIComponent(reverseInput) || (
-                            <span className="text-rose-400">Invalid / Corrupted input</span>
-                          )
-                        ) : formatMode === "base64" ? (
-                          KotlinLZString.decompressFromBase64(reverseInput) || (
-                            <span className="text-rose-400">Invalid Base64</span>
+                        reverseDecompressed !== null ? (
+                          reverseDecompressed === "" ? (
+                            <span className="text-slate-400 italic">&lt;empty string&gt;</span>
+                          ) : (
+                            reverseDecompressed
                           )
                         ) : (
-                          KotlinLZString.decompress(reverseInput) || (
-                            <span className="text-rose-400">Invalid raw stream</span>
-                          )
+                          <span className="text-rose-400">Invalid / Corrupted {formatMode} input</span>
                         )
                       ) : (
                         <span className="text-slate-600">Enter a compressed string to preview decompressed text</span>
                       )}
                     </div>
                   </div>
-                  {reverseInput && (
+                  {reverseInput && reverseDecompressed !== null && (
                     <button
-                      onClick={() => {
-                        const res =
-                          formatMode === "uri"
-                            ? KotlinLZString.decompressFromEncodedURIComponent(reverseInput)
-                            : KotlinLZString.decompress(reverseInput);
-                        if (res) handleCopy(res, "revDecomp");
-                      }}
+                      onClick={() => handleCopy(reverseDecompressed, "revDecomp")}
                       className="self-end text-xs text-slate-400 hover:text-white flex items-center gap-1 transition cursor-pointer"
                     >
                       {copiedKey === "revDecomp" ? (
@@ -675,7 +699,8 @@ export default function App() {
                   </label>
                   <input
                     type="text"
-                    defaultValue="https://myapp.example.com/checkout?session="
+                    value={urlPrefix}
+                    onChange={(e) => setUrlPrefix(e.target.value)}
                     className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-300 focus:outline-none focus:border-emerald-500/60"
                     id="url-prefix"
                   />
@@ -732,11 +757,11 @@ export default function App() {
                         LZ-String compressToEncodedURIComponent
                       </span>
                       <span className="text-emerald-400 font-mono font-bold">
-                        {compressionData.kotlinCompressed.length} chars (
+                        {uriEncodedPayload.length} chars (
                         {encodeURIComponent(inputText).length > 0
                           ? Math.round(
                               (1 -
-                                compressionData.kotlinCompressed.length /
+                                uriEncodedPayload.length /
                                   encodeURIComponent(inputText).length) *
                                 100
                             )
@@ -752,7 +777,7 @@ export default function App() {
                             100,
                             Math.max(
                               10,
-                              (compressionData.kotlinCompressed.length /
+                              (uriEncodedPayload.length /
                                 Math.max(1, encodeURIComponent(inputText).length)) *
                                 100
                             )
@@ -768,9 +793,9 @@ export default function App() {
                       Full Android Intent URI
                     </label>
                     <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-teal-300 break-all select-all">
-                      https://myapp.example.com/checkout?session=
+                      {urlPrefix}
                       <span className="text-emerald-400 font-bold">
-                        {compressionData.kotlinCompressed}
+                        {uriEncodedPayload}
                       </span>
                     </div>
                   </div>
@@ -783,7 +808,7 @@ export default function App() {
                     <button
                       onClick={() =>
                         handleCopy(
-                          `// In Android Kotlin Activity / ViewModel:\nval urlParam = intent.data?.getQueryParameter("session")\nval payload = LZString.decompressFromEncodedURIComponent(urlParam)`,
+                          `import com.hordeslop.lzstring4kotlin.LZString\n\n// In Android Kotlin Activity / ViewModel:\nval urlParam = intent.data?.getQueryParameter("session")\nval payload = LZString.decompressFromEncodedURIComponent(urlParam)`,
                           "uriSnippet"
                         )
                       }
@@ -800,7 +825,10 @@ export default function App() {
                     </button>
                   </div>
                   <pre className="text-[11px] font-mono text-slate-300 bg-slate-900 p-2.5 rounded-lg border border-slate-800/80 overflow-x-auto">
-{`// Receiving side in Android Activity:
+{`import com.hordeslop.lzstring4kotlin.LZString
+import com.hordeslop.lzstring4kotlin.lzDecompressFromUri
+
+// Receiving side in Android Activity:
 val sessionParam = intent.data?.getQueryParameter("session")
 val restoredJson = sessionParam.lzDecompressFromUri()
 // Or: LZString.decompressFromEncodedURIComponent(sessionParam)`}
@@ -856,6 +884,7 @@ val restoredJson = sessionParam.lzDecompressFromUri()
                 { id: "uri", label: "URI Component" },
                 { id: "base64", label: "Base64" },
                 { id: "utf16", label: "UTF-16" },
+                { id: "raw", label: "Raw 16-bit" },
                 { id: "bytearray", label: "ByteArray" },
                 { id: "edge", label: "Emojis & Edge Cases" },
               ].map((c) => (
@@ -875,18 +904,7 @@ val restoredJson = sessionParam.lzDecompressFromUri()
 
             {/* Test Results Table / Cards */}
             <div className="space-y-3">
-              {(testResults || TEST_CASES.map((tc) => ({
-                id: tc.id,
-                name: tc.name,
-                category: tc.category,
-                passed: true,
-                durationMs: 0.1,
-                jsCompressResult: tc.expectedUri || "Verified OK",
-                kotlinCompressResult: tc.expectedUri || "Verified OK",
-                identicalOutput: true,
-                decompressedMatch: true,
-                details: "Pre-verified vector passes cross-decompression test.",
-              })))
+              {testResults
                 .filter(
                   (t) => selectedCategory === "all" || t.category === selectedCategory
                 )
@@ -1149,12 +1167,12 @@ val restoredJson = sessionParam.lzDecompressFromUri()
       <footer className="border-t border-slate-800/80 bg-slate-900/40 py-4 mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
           <div className="flex items-center gap-2">
-            <span>LZ-String Kotlin/Java Android Library</span>
+            <span>com.hordeslop.lzstring4kotlin</span>
             <span>•</span>
-            <span>100% Pieroxy LZ-String Compatible</span>
+            <span>Apache-2.0 OR Unlicense</span>
           </div>
           <div className="flex items-center gap-4">
-            <span className="text-slate-400">Ready for production Android apps</span>
+            <span className="text-slate-400">100% Pieroxy LZ-String Compatible</span>
           </div>
         </div>
       </footer>

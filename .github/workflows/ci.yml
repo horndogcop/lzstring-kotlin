@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  jvm-tests:
+    name: JVM 21 Kotlin & Java Test Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build & Run JUnit Tests on JVM 21
+        run: gradle check --info
+
+      - name: Upload Kotlin Library Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jvm-21-kotlin-test-reports
+          path: library/build/reports/tests/test/
+
+      - name: Upload Java Library Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jvm-21-java-test-reports
+          path: java-library/build/reports/tests/test/
+
+  node-tests:
+    name: TypeScript Linter & Cross-Language Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Run TypeScript typecheck
+        run: npm run lint
+
+      - name: Run cross-verification test runner
+        run: npm test
+
+      - name: Build Web Applet
+        run: npm run build

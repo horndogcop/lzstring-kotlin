@@ -240,12 +240,11 @@ export function runSingleTest(tc: TestCase): TestResult {
 
     const t1 = performance.now();
     const identicalOutput = jsComp === ktComp;
-    const expected = tc.input ?? "";
+    const expected = tc.input;
     const decompressedMatch =
-      (jsDecomp === expected || (expected === "" && jsDecomp === "")) &&
-      (ktDecomp === expected || (expected === "" && ktDecomp === "")) &&
-      (crossDecomp1 === expected || (expected === "" && crossDecomp1 === "")) &&
-      (crossDecomp2 === expected || (expected === "" && crossDecomp2 === ""));
+      (expected === null)
+        ? (jsDecomp === null && ktDecomp === null && crossDecomp1 === null && crossDecomp2 === null)
+        : (jsDecomp === expected && ktDecomp === expected && crossDecomp1 === expected && crossDecomp2 === expected);
 
     const expectedVectorMatch =
       (tc.expectedUri ? ktComp === tc.expectedUri : true) &&
