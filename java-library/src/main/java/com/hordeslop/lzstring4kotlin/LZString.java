@@ -515,7 +515,8 @@ public final class LZString {
             dataPosition = dataPosition >>> 1;
             if (dataPosition == 0) {
                 dataPosition = resetValue;
-                dataVal = (dataIndex < length) ? getNextValue.getInt(dataIndex++) : 0;
+                dataVal = (dataIndex < length) ? getNextValue.getInt(dataIndex) : 0;
+                dataIndex++;
             }
             if (resb > 0) bits |= power;
             power = power << 1;
@@ -533,7 +534,8 @@ public final class LZString {
                     dataPosition = dataPosition >>> 1;
                     if (dataPosition == 0) {
                         dataPosition = resetValue;
-                        dataVal = (dataIndex < length) ? getNextValue.getInt(dataIndex++) : 0;
+                        dataVal = (dataIndex < length) ? getNextValue.getInt(dataIndex) : 0;
+                        dataIndex++;
                     }
                     if (resb > 0) bits |= power;
                     power = power << 1;
@@ -549,7 +551,8 @@ public final class LZString {
                     dataPosition = dataPosition >>> 1;
                     if (dataPosition == 0) {
                         dataPosition = resetValue;
-                        dataVal = (dataIndex < length) ? getNextValue.getInt(dataIndex++) : 0;
+                        dataVal = (dataIndex < length) ? getNextValue.getInt(dataIndex) : 0;
+                        dataIndex++;
                     }
                     if (resb > 0) bits |= power;
                     power = power << 1;
@@ -579,7 +582,8 @@ public final class LZString {
                 dataPosition = dataPosition >>> 1;
                 if (dataPosition == 0) {
                     dataPosition = resetValue;
-                    dataVal = (dataIndex < length) ? getNextValue.getInt(dataIndex++) : 0;
+                    dataVal = (dataIndex < length) ? getNextValue.getInt(dataIndex) : 0;
+                    dataIndex++;
                 }
                 if (resb > 0) bits |= power;
                 power = power << 1;
@@ -596,7 +600,8 @@ public final class LZString {
                         dataPosition = dataPosition >>> 1;
                         if (dataPosition == 0) {
                             dataPosition = resetValue;
-                            dataVal = (dataIndex < length) ? getNextValue.getInt(dataIndex++) : 0;
+                            dataVal = (dataIndex < length) ? getNextValue.getInt(dataIndex) : 0;
+                            dataIndex++;
                         }
                         if (resb > 0) bits |= power;
                         power = power << 1;
@@ -614,7 +619,8 @@ public final class LZString {
                         dataPosition = dataPosition >>> 1;
                         if (dataPosition == 0) {
                             dataPosition = resetValue;
-                            dataVal = (dataIndex < length) ? getNextValue.getInt(dataIndex++) : 0;
+                            dataVal = (dataIndex < length) ? getNextValue.getInt(dataIndex) : 0;
+                            dataIndex++;
                         }
                         if (resb > 0) bits |= power;
                         power = power << 1;

@@ -365,7 +365,8 @@ export const KotlinLZString = {
       dataPosition = dataPosition >>> 1;
       if (dataPosition === 0) {
         dataPosition = resetValue;
-        dataVal = dataIndex < length ? getNextValue(dataIndex++) : 0;
+        dataVal = dataIndex < length ? getNextValue(dataIndex) : 0;
+        dataIndex++;
       }
       if (resb > 0) bits |= power;
       power = power << 1;
@@ -383,7 +384,8 @@ export const KotlinLZString = {
           dataPosition = dataPosition >>> 1;
           if (dataPosition === 0) {
             dataPosition = resetValue;
-            dataVal = dataIndex < length ? getNextValue(dataIndex++) : 0;
+            dataVal = dataIndex < length ? getNextValue(dataIndex) : 0;
+            dataIndex++;
           }
           if (resb > 0) bits |= power;
           power = power << 1;
@@ -399,7 +401,8 @@ export const KotlinLZString = {
           dataPosition = dataPosition >>> 1;
           if (dataPosition === 0) {
             dataPosition = resetValue;
-            dataVal = dataIndex < length ? getNextValue(dataIndex++) : 0;
+            dataVal = dataIndex < length ? getNextValue(dataIndex) : 0;
+            dataIndex++;
           }
           if (resb > 0) bits |= power;
           power = power << 1;
@@ -429,7 +432,8 @@ export const KotlinLZString = {
         dataPosition = dataPosition >>> 1;
         if (dataPosition === 0) {
           dataPosition = resetValue;
-          dataVal = dataIndex < length ? getNextValue(dataIndex++) : 0;
+          dataVal = dataIndex < length ? getNextValue(dataIndex) : 0;
+          dataIndex++;
         }
         if (resb > 0) bits |= power;
         power = power << 1;
@@ -446,7 +450,8 @@ export const KotlinLZString = {
             dataPosition = dataPosition >>> 1;
             if (dataPosition === 0) {
               dataPosition = resetValue;
-              dataVal = dataIndex < length ? getNextValue(dataIndex++) : 0;
+              dataVal = dataIndex < length ? getNextValue(dataIndex) : 0;
+              dataIndex++;
             }
             if (resb > 0) bits |= power;
             power = power << 1;
@@ -464,7 +469,8 @@ export const KotlinLZString = {
             dataPosition = dataPosition >>> 1;
             if (dataPosition === 0) {
               dataPosition = resetValue;
-              dataVal = dataIndex < length ? getNextValue(dataIndex++) : 0;
+              dataVal = dataIndex < length ? getNextValue(dataIndex) : 0;
+              dataIndex++;
             }
             if (resb > 0) bits |= power;
             power = power << 1;

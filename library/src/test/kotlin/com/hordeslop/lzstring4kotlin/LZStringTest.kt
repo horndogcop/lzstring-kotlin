@@ -247,6 +247,10 @@ class LZStringTest {
         assertNull(LZString.decompressFromBase64("invalid!@#$"))
         assertEquals("", LZString.decompressFromEncodedURIComponent("???"))
         assertEquals("", LZString.decompress(" "))
+        assertEquals("", LZString.decompressFromUTF16(" "))
+        assertEquals("", LZString.decompressFromEncodedURIComponent("BIU"))
+        assertEquals("", LZString.decompressFromBase64("BIU"))
+        assertEquals("", LZString.decompress("a"))
     }
 
     // =========================================================================

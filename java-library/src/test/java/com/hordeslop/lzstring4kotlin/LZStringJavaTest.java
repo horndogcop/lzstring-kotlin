@@ -141,5 +141,10 @@ public class LZStringJavaTest {
 
         Assert.assertNull(LZString.decompressFromBase64("invalid!@#$"));
         Assert.assertEquals("", LZString.decompressFromEncodedURIComponent("???"));
+        Assert.assertEquals("", LZString.decompress(" "));
+        Assert.assertEquals("", LZString.decompressFromUTF16(" "));
+        Assert.assertEquals("", LZString.decompressFromEncodedURIComponent("BIU"));
+        Assert.assertEquals("", LZString.decompressFromBase64("BIU"));
+        Assert.assertEquals("", LZString.decompress("a"));
     }
 }

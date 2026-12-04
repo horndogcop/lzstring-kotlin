@@ -500,7 +500,8 @@ object LZString {
             dataPosition = dataPosition ushr 1
             if (dataPosition == 0) {
                 dataPosition = resetValue
-                dataVal = if (dataIndex < length) getNextValue(dataIndex++) else 0
+                dataVal = if (dataIndex < length) getNextValue(dataIndex) else 0
+                dataIndex++
             }
             if (resb > 0) bits = bits or power
             power = power shl 1
@@ -517,7 +518,8 @@ object LZString {
                     dataPosition = dataPosition ushr 1
                     if (dataPosition == 0) {
                         dataPosition = resetValue
-                        dataVal = if (dataIndex < length) getNextValue(dataIndex++) else 0
+                        dataVal = if (dataIndex < length) getNextValue(dataIndex) else 0
+                        dataIndex++
                     }
                     if (resb > 0) bits = bits or power
                     power = power shl 1
@@ -533,7 +535,8 @@ object LZString {
                     dataPosition = dataPosition ushr 1
                     if (dataPosition == 0) {
                         dataPosition = resetValue
-                        dataVal = if (dataIndex < length) getNextValue(dataIndex++) else 0
+                        dataVal = if (dataIndex < length) getNextValue(dataIndex) else 0
+                        dataIndex++
                     }
                     if (resb > 0) bits = bits or power
                     power = power shl 1
@@ -561,7 +564,8 @@ object LZString {
                 dataPosition = dataPosition ushr 1
                 if (dataPosition == 0) {
                     dataPosition = resetValue
-                    dataVal = if (dataIndex < length) getNextValue(dataIndex++) else 0
+                    dataVal = if (dataIndex < length) getNextValue(dataIndex) else 0
+                    dataIndex++
                 }
                 if (resb > 0) bits = bits or power
                 power = power shl 1
@@ -578,7 +582,8 @@ object LZString {
                         dataPosition = dataPosition ushr 1
                         if (dataPosition == 0) {
                             dataPosition = resetValue
-                            dataVal = if (dataIndex < length) getNextValue(dataIndex++) else 0
+                            dataVal = if (dataIndex < length) getNextValue(dataIndex) else 0
+                            dataIndex++
                         }
                         if (resb > 0) bits = bits or power
                         power = power shl 1
@@ -596,7 +601,8 @@ object LZString {
                         dataPosition = dataPosition ushr 1
                         if (dataPosition == 0) {
                             dataPosition = resetValue
-                            dataVal = if (dataIndex < length) getNextValue(dataIndex++) else 0
+                            dataVal = if (dataIndex < length) getNextValue(dataIndex) else 0
+                            dataIndex++
                         }
                         if (resb > 0) bits = bits or power
                         power = power shl 1
