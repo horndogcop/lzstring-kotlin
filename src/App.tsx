@@ -135,6 +135,8 @@ export default function App() {
       let cross1: string | null = "";
       let cross2: string | null = "";
 
+      let bytearrayByteLen = 0;
+
       if (formatMode === "uri") {
         jsCompressed = LZString.compressToEncodedURIComponent(inputText);
         kotlinCompressed = KotlinLZString.compressToEncodedURIComponent(inputText);
@@ -159,6 +161,7 @@ export default function App() {
       } else if (formatMode === "bytearray") {
         const jsU8 = LZString.compressToUint8Array(inputText);
         const ktU8 = KotlinLZString.compressToByteArray(inputText);
+        bytearrayByteLen = jsU8.length;
         jsCompressed = `[${Array.from(jsU8).join(", ")}]`;
         kotlinCompressed = `[${Array.from(ktU8).join(", ")}]`;
         jsDecompressed = LZString.decompressFromUint8Array(jsU8);
@@ -177,7 +180,7 @@ export default function App() {
       const originalBytes = new TextEncoder().encode(inputText).length;
       const compBytes =
         formatMode === "bytearray"
-          ? Math.floor(inputText.length > 0 ? (jsCompressed.split(",").length) : 0)
+          ? bytearrayByteLen
           : new TextEncoder().encode(jsCompressed).length;
 
       const ratio =
